@@ -10,7 +10,15 @@ const videoProject = document.querySelector('#videoProject');
 const videoCount = document.querySelector('#videoCount');
 const clearVideos = document.querySelector('#clearVideos');
 const uploadStatus = document.querySelector('#uploadStatus');
-const videoUploadEndpoint = window.RESUME_VIDEO_UPLOAD_ENDPOINT || '';
+const apiBaseUrl = (window.RESUME_API_BASE_URL || '').replace(/\/$/, '');
+const videoApiUrl = window.RESUME_VIDEO_UPLOAD_ENDPOINT || (apiBaseUrl ? `${apiBaseUrl}/api/videos` : '');
+const mediaBaseUrl = apiBaseUrl || (() => {
+  try {
+    return videoApiUrl ? new URL(videoApiUrl, window.location.href).origin : '';
+  } catch {
+    return '';
+  }
+})();
 const videoUrls = new Set();
 
 const savedTheme = localStorage.getItem('resume-theme');
@@ -54,54 +62,96 @@ const updateVideoCount = () => {
   }
 };
 
+const setUploadStatus = (message) => {
+  if (uploadStatus) uploadStatus.textContent = message;
+};
+
+const supportedVideoExtensions = new Set(['.mp4', '.webm', '.mov', '.m4v', '.ogg']);
+const isVideoFile = (file) => {
+  if (!file) return false;
+  const extension = `.${(file.name || '').split('.').pop().toLowerCase()}`;
+  return supportedVideoExtensions.has(extension) && (!file.type || file.type.startsWith('video/'));
+};
+
+const resolveMediaUrl = (value) => {
+  if (!value) return '';
+  if (/^https?:\/\//i.test(value)) return value;
+  return `${mediaBaseUrl}${value.startsWith('/') ? value : `/${value}`}`;
+};
+
 const uploadVideo = async (file, project) => {
-  if (!videoUploadEndpoint) return;
+  if (!videoApiUrl) return null;
   const formData = new FormData();
   formData.append('video', file);
   formData.append('project', project);
   try {
-    const response = await fetch(videoUploadEndpoint, { method: 'POST', body: formData });
+    const response = await fetch(videoApiUrl, { method: 'POST', body: formData });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    if (uploadStatus) uploadStatus.textContent = `${file.name} 已上传到服务器。`;
+    const payload = await response.json();
+    setUploadStatus(`${file.name} 已上传到后端。`);
+    return payload.video || payload.item || payload;
   } catch (error) {
-    if (uploadStatus) uploadStatus.textContent = `服务器上传失败，已保留本机预览。${error.message}`;
+    setUploadStatus(`后端上传失败，已保留本机预览。${error.message}`);
+    return null;
   }
 };
 
-const addVideo = (file) => {
-  if (!file.type.startsWith('video/')) return false;
-  const project = videoProject?.value || 'Other';
-  const url = URL.createObjectURL(file);
-  videoUrls.add(url);
+const createVideoCard = ({ src, title, project, sizeLabel, localUrl = '' }) => {
   const card = document.createElement('article');
   card.className = 'video-card';
+  card.dataset.local = localUrl ? 'true' : 'false';
   card.innerHTML = '<video controls preload="metadata"></video><div class="video-card-body"><div class="video-card-meta"><span class="video-project"></span><span class="video-size"></span></div><h4></h4><button class="video-remove" type="button">移除视频</button></div>';
-  card.querySelector('video').src = url;
+  card.querySelector('video').src = src;
   card.querySelector('.video-project').textContent = project;
-  card.querySelector('.video-size').textContent = formatBytes(file.size);
-  card.querySelector('h4').textContent = file.name;
-  card.querySelector('.video-remove').addEventListener('click', () => {
-    URL.revokeObjectURL(url);
-    videoUrls.delete(url);
-    card.remove();
-    updateVideoCount();
-    if (uploadStatus) uploadStatus.textContent = '视频已从本机预览中移除。';
-  });
+  card.querySelector('.video-size').textContent = sizeLabel || '服务端视频';
+  card.querySelector('h4').textContent = title;
+  const removeButton = card.querySelector('.video-remove');
+  if (localUrl) {
+    removeButton.addEventListener('click', () => {
+      URL.revokeObjectURL(localUrl);
+      videoUrls.delete(localUrl);
+      card.remove();
+      updateVideoCount();
+      setUploadStatus('视频已从本机预览中移除。');
+    });
+  } else {
+    removeButton.textContent = '已保存到后端';
+    removeButton.disabled = true;
+  }
   videoGrid?.querySelector('.video-empty')?.remove();
   videoGrid?.appendChild(card);
   updateVideoCount();
-  uploadVideo(file, project);
+  return card;
+};
+
+const addVideo = async (file) => {
+  if (!isVideoFile(file)) return false;
+  const project = videoProject?.value || 'Other';
+  const localUrl = URL.createObjectURL(file);
+  videoUrls.add(localUrl);
+  const card = createVideoCard({ src: localUrl, title: file.name, project, sizeLabel: formatBytes(file.size), localUrl });
+  const uploaded = await uploadVideo(file, project);
+  if (uploaded?.url && card?.isConnected) {
+    card.querySelector('video').src = resolveMediaUrl(uploaded.url);
+    URL.revokeObjectURL(localUrl);
+    videoUrls.delete(localUrl);
+    card.dataset.local = 'false';
+    const removeButton = card.querySelector('.video-remove');
+    removeButton.textContent = '已保存到后端';
+    removeButton.disabled = true;
+    card.querySelector('.video-size').textContent = '服务端视频';
+  }
   return true;
 };
 
 const handleVideoFiles = (files) => {
-  const accepted = [...files].filter((file) => file.type.startsWith('video/'));
+  const accepted = [...files].filter(isVideoFile);
   if (!accepted.length) {
-    if (uploadStatus) uploadStatus.textContent = '请选择 MP4、WebM 或 MOV 视频文件。';
+    setUploadStatus('请选择 MP4、WebM 或 MOV 视频文件。');
     return;
   }
-  accepted.forEach(addVideo);
-  if (uploadStatus && !videoUploadEndpoint) uploadStatus.textContent = `已添加 ${accepted.length} 个视频，仅在当前浏览器预览。`;
+  accepted.forEach((file) => addVideo(file));
+  if (!videoApiUrl) setUploadStatus(`已添加 ${accepted.length} 个视频，仅在当前浏览器预览。请配置后端地址后启用上传。`);
   if (videoInput) videoInput.value = '';
 };
 
@@ -117,9 +167,33 @@ videoDropzone?.addEventListener('drop', (event) => {
   handleVideoFiles(event.dataTransfer.files);
 });
 clearVideos?.addEventListener('click', () => {
+  videoGrid?.querySelectorAll('.video-card[data-local="true"]').forEach((card) => card.remove());
   videoUrls.forEach((url) => URL.revokeObjectURL(url));
   videoUrls.clear();
-  if (videoGrid) videoGrid.innerHTML = '';
   updateVideoCount();
-  if (uploadStatus) uploadStatus.textContent = '已清空本机视频预览。';
+  setUploadStatus('已清除本机视频预览，服务端视频仍然保留。');
 });
+
+const loadServerVideos = async () => {
+  if (!videoApiUrl) {
+    setUploadStatus('前端预览模式。配置 api-config.js 的后端地址后即可上传并读取服务端视频。');
+    return;
+  }
+  try {
+    const response = await fetch(videoApiUrl);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const payload = await response.json();
+    const items = Array.isArray(payload) ? payload : payload.items || payload.videos || [];
+    items.forEach((item) => createVideoCard({
+      src: resolveMediaUrl(item.url),
+      title: item.title || item.originalName || '项目演示视频',
+      project: item.project || 'Other',
+      sizeLabel: item.size ? formatBytes(item.size) : '服务端视频'
+    }));
+    setUploadStatus(items.length ? `已从后端读取 ${items.length} 个视频。` : '后端已连接，暂时还没有视频。');
+  } catch (error) {
+    setUploadStatus(`后端暂时不可用，当前使用本机预览。${error.message}`);
+  }
+};
+
+loadServerVideos();

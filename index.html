@@ -109,10 +109,10 @@
             <div class="video-panel-head"><div><span class="panel-kicker">VIDEO LAB</span><h3>上传项目演示</h3></div><span class="panel-count" id="videoCount">0 个视频</span></div>
             <label class="upload-dropzone" id="videoDropzone" for="videoInput">
               <input id="videoInput" type="file" accept="video/*" multiple />
-              <span class="upload-icon">＋</span><strong>拖入视频，或点击选择</strong><small>支持 MP4、WebM、MOV · 仅在当前浏览器预览</small>
+              <span class="upload-icon">＋</span><strong>拖入视频，或点击选择</strong><small>支持 MP4、WebM、MOV · 先本机预览，配置后端后自动上传</small>
             </label>
-            <div class="upload-options"><label for="videoProject">作品归属</label><select id="videoProject"><option value="WindHub">风枢 WindHub</option><option value="SooH">SooH 校园跑腿</option><option value="Kindergarten">《幼园乐购》</option><option value="Other">其他作品</option></select><button class="button button-ghost" id="clearVideos" type="button">清空预览</button></div>
-            <p class="upload-status" id="uploadStatus" role="status">这是静态网页上传接口，视频会在本机预览，不会自动保存到服务器。</p>
+            <div class="upload-options"><label for="videoProject">作品归属</label><select id="videoProject"><option value="WindHub">风枢 WindHub</option><option value="SooH">SooH 校园跑腿</option><option value="Kindergarten">《幼园乐购》</option><option value="Other">其他作品</option></select><button class="button button-ghost" id="clearVideos" type="button">清除本机预览</button></div>
+            <p class="upload-status" id="uploadStatus" role="status">正在连接视频后端，上传后会保存到服务端。</p>
           </div>
           <div class="video-grid" id="videoGrid" aria-live="polite"><div class="video-empty"><span>01</span><p>还没有视频作品</p><small>上传一段项目演示，让招聘方看到真实交互。</small></div></div>
         </div>
@@ -125,6 +125,7 @@
 
     <footer class="site-footer"><span>© <span id="currentYear"></span> 熊飞</span><span>从真实问题出发，做能落地的产品。</span><a href="#top">回到顶部 ↑</a></footer>
   </div>
+  <script src="api-config.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

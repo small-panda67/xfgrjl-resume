@@ -1,6 +1,6 @@
 # 熊飞 · Web 全栈开发个人简历
 
-这是一个纯静态、响应式的个人简历和项目作品集网页，直接打开 `index.html` 即可预览。
+这是一个响应式的个人简历和项目作品集网页。根目录是可部署到 GitHub Pages 的静态前端，`server/` 是独立的 Node.js 视频上传后端。
 
 ## 已更新内容
 
@@ -18,23 +18,20 @@
 - 移动端导航菜单
 - 打印简历按钮，可在浏览器中另存为 PDF
 - 项目仓库链接和邮件、电话联系入口
-- 项目视频上传区，支持拖拽或选择多个视频并在浏览器中预览
-- 无框架依赖，后续可直接部署到 GitHub Pages、Vercel、Netlify 或传统服务器
+- 项目视频上传区，支持拖拽或选择多个视频，先显示本机预览，再上传到独立后端
+- 前后端分离，前端无框架依赖，可部署到 GitHub Pages、Vercel 或 Netlify
 
-## 视频上传说明
+## 前后端分离和视频上传
 
-GitHub Pages 只能托管静态文件，因此页面中的视频上传区默认是本机预览模式。选中的视频不会自动保存到服务器，刷新页面后也不会保留。
+GitHub Pages 只托管根目录的静态前端，不能运行 Node.js，也不能保存上传文件。视频接口位于 `server/`，启动方式和 API 说明见 [`server/README.md`](server/README.md)。
 
-如果后续有自己的上传 API，可以在加载 `script.js` 之前配置接口地址：
+后端部署完成后，在 `api-config.js` 中写入后端 HTTPS 地址：
 
-```html
-<script>
-  window.RESUME_VIDEO_UPLOAD_ENDPOINT = 'https://你的域名.example.com/api/videos';
-</script>
-<script src="script.js"></script>
+```js
+window.RESUME_API_BASE_URL = 'https://你的后端域名.example.com';
 ```
 
-接口需要接受 `POST multipart/form-data`，字段名为 `video` 和 `project`。配置后页面会在本机生成预览，同时把视频发送到该接口。
+页面会请求 `GET /api/videos` 读取视频列表，并使用 `POST /api/videos` 上传视频。上传字段是 `video`、`project` 和可选的 `title`。后端必须启用 HTTPS，并在 `CLIENT_ORIGINS` 中加入 `https://xfgrjl.com` 和 `https://www.xfgrjl.com`，否则浏览器会拦截跨域请求。
 
 ## 需要你确认或补充的内容
 

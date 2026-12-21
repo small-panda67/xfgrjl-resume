@@ -1,0 +1,5 @@
+.env
+node_modules/
+storage/videos/*
+storage/videos.json
+!storage/videos/.gitkeep
