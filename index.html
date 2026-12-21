@@ -105,16 +105,10 @@
       <section class="content-section video-section" id="video-showcase" aria-labelledby="video-title">
         <div class="section-heading"><p class="eyebrow">04 / 视频作品</p><h2 id="video-title">让项目<br /><em>动起来。</em></h2></div>
         <div class="video-studio">
-          <div class="video-upload-panel">
-            <div class="video-panel-head"><div><span class="panel-kicker">VIDEO LAB</span><h3>上传项目演示</h3></div><span class="panel-count" id="videoCount">0 个视频</span></div>
-            <label class="upload-dropzone" id="videoDropzone" for="videoInput">
-              <input id="videoInput" type="file" accept="video/*" multiple />
-              <span class="upload-icon">＋</span><strong>拖入视频，或点击选择</strong><small>支持 MP4、WebM、MOV · 先本机预览，配置后端后自动上传</small>
-            </label>
-            <div class="upload-options"><label for="videoProject">作品归属</label><select id="videoProject"><option value="WindHub">风枢 WindHub</option><option value="SooH">SooH 校园跑腿</option><option value="Kindergarten">《幼园乐购》</option><option value="Other">其他作品</option></select><button class="button button-ghost" id="clearVideos" type="button">清除本机预览</button></div>
-            <p class="upload-status" id="uploadStatus" role="status">正在连接视频后端，上传后会保存到服务端。</p>
+          <div class="video-library">
+            <div class="video-panel-head"><div><span class="panel-kicker">VIDEO LAB</span><h3>项目演示</h3><p class="video-managed-note">视频由后端统一上传和管理，前端只展示已发布作品。</p></div><span class="panel-count" id="videoCount">0 个视频</span></div>
+            <div class="video-grid" id="videoGrid" aria-live="polite"><div class="video-empty"><span>01</span><p>还没有视频作品</p><small>后端上传视频后，会自动出现在这里。</small></div></div>
           </div>
-          <div class="video-grid" id="videoGrid" aria-live="polite"><div class="video-empty"><span>01</span><p>还没有视频作品</p><small>上传一段项目演示，让招聘方看到真实交互。</small></div></div>
         </div>
       </section>
 

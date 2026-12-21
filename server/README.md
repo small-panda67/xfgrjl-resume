@@ -38,7 +38,7 @@ curl -X POST http://localhost:3001/api/videos \
 
 ## 前端连接
 
-前端配置文件是网站根目录的 `api-config.js`。部署后端后，把其中的地址改成后端 HTTPS 地址：
+前端配置文件是网站根目录的 `api-config.js`。部署后端后，把其中的地址改成后端 HTTPS 地址。前端只读取视频列表，上传工作由后端 API 或服务器端工具执行：
 
 ```js
 window.RESUME_API_BASE_URL = 'https://api.example.com';
