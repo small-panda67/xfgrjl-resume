@@ -18,7 +18,23 @@
 - 移动端导航菜单
 - 打印简历按钮，可在浏览器中另存为 PDF
 - 项目仓库链接和邮件、电话联系入口
+- 项目视频上传区，支持拖拽或选择多个视频并在浏览器中预览
 - 无框架依赖，后续可直接部署到 GitHub Pages、Vercel、Netlify 或传统服务器
+
+## 视频上传说明
+
+GitHub Pages 只能托管静态文件，因此页面中的视频上传区默认是本机预览模式。选中的视频不会自动保存到服务器，刷新页面后也不会保留。
+
+如果后续有自己的上传 API，可以在加载 `script.js` 之前配置接口地址：
+
+```html
+<script>
+  window.RESUME_VIDEO_UPLOAD_ENDPOINT = 'https://你的域名.example.com/api/videos';
+</script>
+<script src="script.js"></script>
+```
+
+接口需要接受 `POST multipart/form-data`，字段名为 `video` 和 `project`。配置后页面会在本机生成预览，同时把视频发送到该接口。
 
 ## 需要你确认或补充的内容
 
