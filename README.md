@@ -1,6 +1,6 @@
 # 熊飞 · Web 全栈开发个人简历
 
-这是一个响应式的个人简历和项目作品集网页。根目录是可部署到 GitHub Pages 的静态前端，`server/` 是独立的 Node.js 视频上传后端。
+这是一个响应式的个人简历和项目作品集网页，可直接部署到 GitHub Pages、Vercel 或 Netlify。
 
 ## 已更新内容
 
@@ -18,20 +18,7 @@
 - 移动端导航菜单
 - 打印简历按钮，可在浏览器中另存为 PDF
 - 项目仓库链接和邮件、电话联系入口
-- 项目视频展示区，从独立后端读取已发布的视频
-- 前后端分离，前端无框架依赖，可部署到 GitHub Pages、Vercel 或 Netlify
-
-## 前后端分离和视频上传
-
-GitHub Pages 只托管根目录的静态前端，不能运行 Node.js，也不能保存上传文件。前端页面只读取后端视频列表，不提供文件选择或上传入口。视频上传接口位于 `server/`，上传任务由后端 API 或服务器端工具完成。启动方式和 API 说明见 [`server/README.md`](server/README.md)。
-
-后端部署完成后，在 `api-config.js` 中写入后端 HTTPS 地址：
-
-```js
-window.RESUME_API_BASE_URL = 'https://你的后端域名.example.com';
-```
-
-页面会请求 `GET /api/videos` 读取视频列表。使用后端工具向 `POST /api/videos` 上传视频，上传字段是 `video`、`project` 和可选的 `title`。后端必须启用 HTTPS，并在 `CLIENT_ORIGINS` 中加入 `https://xfgrjl.com` 和 `https://www.xfgrjl.com`，否则浏览器会拦截跨域请求。
+- 前端无框架依赖，适合部署到 GitHub Pages、Vercel 或 Netlify
 
 ## 需要你确认或补充的内容
 
